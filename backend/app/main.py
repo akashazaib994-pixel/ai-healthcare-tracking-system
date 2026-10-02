@@ -10,6 +10,9 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database import engine
+from app.config import settings
+from app.database import engine
+from app.routes import auth  # ← add this
 
 # Configure logging
 logging.basicConfig(
@@ -50,6 +53,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ============================================================
+# Include routers
+# ============================================================
+app.include_router(auth.router)
 
 @app.get("/", tags=["Root"])
 async def root():
