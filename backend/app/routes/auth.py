@@ -4,7 +4,9 @@ Authentication routes - registration, login, token refresh.
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
+
 from app.schemas.user import (
     AuthResponse,
     TokenRefreshRequest,
@@ -114,4 +116,5 @@ def refresh_token(data: TokenRefreshRequest):
         access_token=new_access_token,
         refresh_token=data.refresh_token,  # reuse same refresh token
         token_type="bearer",
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     )
