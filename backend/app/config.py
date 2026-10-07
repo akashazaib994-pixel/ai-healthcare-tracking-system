@@ -52,9 +52,19 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: str = "http://localhost:3000"
 
     # ============================================================
-    # AI (Week 2)
+    # AI Configuration (Week 2)
     # ============================================================
+    # Google Gemini (free tier - primary)
+     # Google Gemini (free tier - primary)
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+
+    # OpenAI (optional - future)
     OPENAI_API_KEY: str = ""
+
+    # AI Provider selection: "gemini" or "openai"
+    AI_PROVIDER: str = "gemini"
+
 
     # ============================================================
     # File Upload
