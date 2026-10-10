@@ -12,7 +12,7 @@ from app.config import settings
 from app.database import engine
 from app.config import settings
 from app.database import engine
-from app.routes import auth, users  # ← add this
+from app.routes import analysis, auth, users  # ← add this
 
 # Configure logging
 logging.basicConfig(
@@ -58,6 +58,7 @@ app.add_middleware(
 # ============================================================
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(analysis.router)
 
 @app.get("/", tags=["Root"])
 async def root():
