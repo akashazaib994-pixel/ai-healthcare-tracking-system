@@ -64,3 +64,9 @@ class SymptomAnalysisListResponse(BaseModel):
     """Response for list of analyses."""
     total: int
     items: list[SymptomAnalysisResponse]
+
+class AnalysisStatisticsResponse(BaseModel):
+    """Response for user analysis statistics."""
+    total_analyses: int
+    by_department: dict
+    by_severity: dict

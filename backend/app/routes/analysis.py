@@ -1,12 +1,15 @@
 """
 Analysis routes - symptom analysis endpoints.
 """
+from typing import Optional
+
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.user import User
 from app.schemas.analysis import (
+    AnalysisStatisticsResponse,
     SymptomAnalysisListResponse,
     SymptomAnalysisRequest,
     SymptomAnalysisResponse,
@@ -49,21 +52,64 @@ def analyze_symptoms(
     "/symptoms",
     response_model=SymptomAnalysisListResponse,
     summary="List user's past symptom analyses",
+    description=(
+        "Returns the current user's past symptom analyses, newest first. "
+        "Optional filters: department (general_medicine/cardiology), "
+        "severity (mild/moderate/severe)."
+    ),
 )
 def list_analyses(
-    limit: int = Query(20, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100, description="Max results per page"),
+    offset: int = Query(0, ge=0, description="Skip N results"),
+    department: Optional[str] = Query(
+        None,
+        description="Filter by department: general_medicine or cardiology",
+    ),
+    severity: Optional[str] = Query(
+        None,
+        description="Filter by severity: mild, moderate, or severe",
+    ),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """List the current user's past symptom analyses, newest first."""
+    """
+    List the current user's past symptom analyses.
+
+    - **limit**: 1-100 (default: 20)
+    - **offset**: Skip N results (for pagination)
+    - **department**: Optional filter (general_medicine or cardiology)
+    - **severity**: Optional filter (mild, moderate, severe)
+    """
     total, items = AnalysisService.list_user_analyses(
-        db, current_user, limit=limit, offset=offset
+        db,
+        current_user,
+        limit=limit,
+        offset=offset,
+        department=department,
+        severity=severity,
     )
     return SymptomAnalysisListResponse(
         total=total,
         items=[SymptomAnalysisResponse.model_validate(a) for a in items],
     )
+
+
+@router.get(
+    "/symptoms/statistics",
+    response_model=AnalysisStatisticsResponse,
+    summary="Get analysis statistics",
+    description=(
+        "Returns counts of the current user's analyses, "
+        "grouped by department and severity."
+    ),
+)
+def get_statistics(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Get statistics about the current user's analyses."""
+    stats = AnalysisService.get_user_statistics(db, current_user)
+    return AnalysisStatisticsResponse(**stats)
 
 
 @router.get(

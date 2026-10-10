@@ -185,13 +185,33 @@ Respond ONLY with valid JSON (no markdown):
         user: User,
         limit: int = 20,
         offset: int = 0,
+        department: Optional[str] = None,
+        severity: Optional[str] = None,
     ) -> tuple[int, list[SymptomAnalysis]]:
-        """List all analyses for a user, newest first."""
+        """
+        List all analyses for a user, newest first.
+
+        Optional filters:
+        - department: "general_medicine" or "cardiology"
+        - severity: "mild", "moderate", or "severe"
+        """
         query = (
             db.query(SymptomAnalysis)
             .filter(SymptomAnalysis.user_id == user.id)
-            .order_by(SymptomAnalysis.created_at.desc())
         )
+
+        if department:
+            query = query.filter(
+                SymptomAnalysis.detected_department == department
+            )
+
+        if severity:
+            query = query.filter(
+                SymptomAnalysis.severity_level == severity
+            )
+
+        query = query.order_by(SymptomAnalysis.created_at.desc())
+
         total = query.count()
         items = query.offset(offset).limit(limit).all()
         return total, items
@@ -228,3 +248,51 @@ Respond ONLY with valid JSON (no markdown):
         analysis = AnalysisService.get_analysis(db, user, analysis_id)
         db.delete(analysis)
         db.commit()
+
+
+    @staticmethod
+    def get_user_statistics(db: Session, user: User) -> dict:
+        """Get statistics about user's analyses."""
+        from sqlalchemy import func
+
+        total = (
+            db.query(func.count(SymptomAnalysis.id))
+            .filter(SymptomAnalysis.user_id == user.id)
+            .scalar()
+        ) or 0
+
+        by_department_rows = (
+            db.query(
+                SymptomAnalysis.detected_department,
+                func.count(SymptomAnalysis.id),
+            )
+            .filter(SymptomAnalysis.user_id == user.id)
+            .group_by(SymptomAnalysis.detected_department)
+            .all()
+        )
+        by_department = {
+            (k.value if hasattr(k, "value") else k): v
+            for k, v in by_department_rows
+            if k is not None
+        }
+
+        by_severity_rows = (
+            db.query(
+                SymptomAnalysis.severity_level,
+                func.count(SymptomAnalysis.id),
+            )
+            .filter(SymptomAnalysis.user_id == user.id)
+            .group_by(SymptomAnalysis.severity_level)
+            .all()
+        )
+        by_severity = {
+            (k.value if hasattr(k, "value") else k): v
+            for k, v in by_severity_rows
+            if k is not None
+        }
+
+        return {
+            "total_analyses": total,
+            "by_department": by_department,
+            "by_severity": by_severity,
+        }
