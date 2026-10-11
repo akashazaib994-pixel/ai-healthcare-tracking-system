@@ -78,8 +78,13 @@ class SymptomAnalysis(BaseModel):
     # Raw AI response (for debugging)
     raw_ai_response = Column(JSON, nullable=True)
 
-    # Relationship
+    # Relationships
     user = relationship("User", back_populates="symptom_analyses")
+    lab_test_recommendations = relationship(
+        "LabTestRecommendation",
+        back_populates="symptom_analysis",
+        cascade="all, delete-orphan",
+    )
 
     def __repr__(self) -> str:
         return (
