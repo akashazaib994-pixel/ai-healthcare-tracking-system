@@ -85,6 +85,11 @@ class SymptomAnalysis(BaseModel):
         back_populates="symptom_analysis",
         cascade="all, delete-orphan",
     )
+    medicine_recommendations = relationship(
+        "MedicineRecommendation",
+        back_populates="symptom_analysis",
+        cascade="all, delete-orphan",
+    )
 
     def __repr__(self) -> str:
         return (
