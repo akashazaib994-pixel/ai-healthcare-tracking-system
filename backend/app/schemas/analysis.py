@@ -70,3 +70,19 @@ class AnalysisStatisticsResponse(BaseModel):
     total_analyses: int
     by_department: dict
     by_severity: dict
+
+class VoiceSymptomAnalysisRequest(BaseModel):
+    """
+    Request for voice-based symptom analysis.
+    The audio file is uploaded via multipart form data (not this schema).
+    This schema is for additional form fields (department, language).
+    """
+    department: Department = Department.AUTO
+    language: Optional[Language] = None
+
+
+class VoiceSymptomAnalysisResponse(BaseModel):
+    """Response with transcription + analysis."""
+    transcription: str
+    detected_language: Optional[str] = None
+    analysis: SymptomAnalysisResponse
