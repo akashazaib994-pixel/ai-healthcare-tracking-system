@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
-import 'features/dashboard/dashboard_screen.dart';
+import 'features/dashboard/main_navigation.dart'; // 👈 New Main Navigation
 import 'features/symptoms/symptoms_screen.dart';
 import 'features/symptoms/voice_input_screen.dart';
 import 'features/reports/report_upload_screen.dart';
@@ -31,7 +31,7 @@ final _router = GoRouter(
     ),
     GoRoute(
       path: '/dashboard',
-      builder: (context, state) => const DashboardScreen(),
+      builder: (context, state) => const MainNavigation(), // 👈 Changed to MainNavigation
     ),
     GoRoute(
       path: '/symptoms',

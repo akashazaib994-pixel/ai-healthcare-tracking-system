@@ -27,6 +27,7 @@ SUPPORTED_AUDIO_TYPES = {
     "audio/ogg": "ogg",
     "audio/webm": "webm",
     "audio/flac": "flac",
+    "video/webm": "webm",
 }
 
 

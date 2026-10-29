@@ -222,3 +222,27 @@ __marimo__/
 # Uploads (user data)
 uploads/
 media/
+
+# ============================================================
+# Flutter / Dart (Frontend)
+# ============================================================
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Flutter Generated Platform Folders
+frontend/android/
+frontend/ios/
+frontend/linux/
+frontend/macos/
+frontend/windows/
+frontend/web/
+
+# Flutter IDE files
+*.iml
+.idea/
+.vscode/
