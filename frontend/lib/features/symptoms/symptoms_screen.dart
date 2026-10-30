@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../../core/api/api_client.dart';
+import 'medicine_screen.dart';
+import 'lab_test_screen.dart';
 
 // Provider for API Client
 final apiClientProvider = Provider((ref) => ApiClient());
@@ -202,6 +204,67 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
               }),
 
               const SizedBox(height: 16),
+
+                            // Add these two buttons
+              if ((_analysisResult!['possible_conditions'] as List).isNotEmpty) ...[
+                ElevatedButton.icon(
+                  onPressed: () {
+                    final firstCondition = _analysisResult!['possible_conditions'][0]['name'];
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MedicineScreen(
+                          condition: firstCondition,
+                          symptoms: _symptomController.text,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.medication),
+                  label: const Text('Get Medicine Recommendations'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    final firstCondition = _analysisResult!['possible_conditions'][0]['name'];
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => LabTestScreen(
+                          condition: firstCondition,
+                          symptoms: _symptomController.text,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.science),
+                  label: const Text('View Recommended Lab Tests'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueAccent,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
+
+              // Disclaimer (already there)
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  _analysisResult!['disclaimer'] ?? '',
+                  style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: Colors.grey),
+                ),
+              ),
 
               // Disclaimer
               Container(
