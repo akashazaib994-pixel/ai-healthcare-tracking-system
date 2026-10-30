@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  static const Color primaryColor = Color(0xFF0F766E); // Deep Teal
-  static const Color secondaryColor = Color(0xFF14B8A6); // Lighter Teal
-  static const Color backgroundColor = Color(0xFFF8FAFC); // Soft off-white
+  static const Color primaryColor = Color(0xFF2563EB); // Royal Blue
+  static const Color secondaryColor = Color(0xFF60A5FA); // Light Blue
+  static const Color backgroundColor = Color(0xFFF8FAFC); // Very light grey/blue
   static const Color textColor = Color(0xFF1E293B);
   static const Color errorColor = Color(0xFFEF4444);
 
@@ -12,7 +12,7 @@ class AppTheme {
     return ThemeData(
       primaryColor: primaryColor,
       scaffoldBackgroundColor: backgroundColor,
-      textTheme: GoogleFonts.poppinsTextTheme(), // Use Poppins font
+      textTheme: GoogleFonts.poppinsTextTheme(),
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
         primary: primaryColor,
@@ -42,11 +42,11 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none, // No border for a cleaner look
+          borderSide: BorderSide(color: Colors.grey.shade300),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+          borderSide: BorderSide(color: Colors.grey.shade300),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

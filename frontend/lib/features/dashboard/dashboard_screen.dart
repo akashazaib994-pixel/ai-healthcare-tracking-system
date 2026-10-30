@@ -10,11 +10,11 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Header (Greeting & Avatar)
+              // 1. Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -33,28 +33,28 @@ class DashboardScreen extends ConsumerWidget {
                     ],
                   ),
                   CircleAvatar(
-                    radius: 25,
-                    backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+                    radius: 24,
+                    backgroundColor: Theme.of(context).primaryColor.withOpacity(0.1),
                     child: Icon(Icons.person, color: Theme.of(context).primaryColor),
                   ),
                 ],
               ),
               const SizedBox(height: 30),
 
-              // 2. Hero Banner (Symptom Check)
+              // 2. Hero Banner
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF0F766E), Color(0xFF14B8A6)],
+                    colors: [Color(0xFF2563EB), Color(0xFF60A5FA)], // Blue Gradient
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF0F766E).withValues(alpha: 0.3),
+                      color: const Color(0xFF2563EB).withOpacity(0.3),
                       blurRadius: 15,
                       offset: const Offset(0, 8),
                     ),
@@ -82,7 +82,7 @@ class DashboardScreen extends ConsumerWidget {
                       onPressed: () => context.push('/symptoms'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF0F766E),
+                        foregroundColor: const Color(0xFF2563EB),
                         minimumSize: const Size(150, 45),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
@@ -94,33 +94,27 @@ class DashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 30),
 
-              // 3. Quick Actions Grid
+              // 3. Quick Actions Grid (Small Boxes)
               const Text(
                 'Quick Actions',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
+              
+              // Grid of 4 items
               Row(
                 children: [
-                  Expanded(
-                    child: _buildActionCard(
-                      context,
-                      title: 'Upload Report',
-                      icon: Icons.upload_file,
-                      color: Colors.blue,
-                      onTap: () => context.push('/reports'),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildActionCard(
-                      context,
-                      title: 'Voice Input',
-                      icon: Icons.mic,
-                      color: Colors.purple,
-                      onTap: () => context.push('/voice'),
-                    ),
-                  ),
+                  Expanded(child: _buildSquareCard(context, 'Upload\nReport', Icons.upload_file, Colors.blue, () => context.push('/reports'))),
+                  const SizedBox(width: 12),
+                  Expanded(child: _buildSquareCard(context, 'Voice\nInput', Icons.mic, Colors.purple, () => context.push('/voice'))),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: _buildSquareCard(context, 'Lab\nTests', Icons.science, Colors.orangeAccent, () => context.push('/symptoms'))), // Directs to chat for context
+                  const SizedBox(width: 12),
+                  Expanded(child: _buildSquareCard(context, 'My\nProfile', Icons.person, Colors.teal, () => context.push('/dashboard'))), // Should be handled by bottom nav
                 ],
               ),
             ],
@@ -130,40 +124,41 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildActionCard(BuildContext context,
-      {required String title,
-      required IconData icon,
-      required Color color,
-      required VoidCallback onTap}) {
+  // Helper widget for small, square cards
+  Widget _buildSquareCard(BuildContext context, String title, IconData icon, Color color, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: Colors.black.withOpacity(0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
+                color: color.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: color, size: 30),
+              child: Icon(icon, color: color, size: 28),
             ),
             const SizedBox(height: 12),
-            Text(title,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
           ],
         ),
       ),

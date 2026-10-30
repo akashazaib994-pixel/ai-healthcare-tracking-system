@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:dio/dio.dart';
 import '../../shared/widgets/custom_button.dart';
 import '../auth/auth_provider.dart';
+import '../symptoms/medicine_screen.dart'; 
 
 class ReportUploadScreen extends ConsumerStatefulWidget {
   const ReportUploadScreen({super.key});
@@ -19,16 +20,16 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
 
   Future<void> _pickFile() async {
     try {
-      // ✅ NEW v12/v13 API: Direct call to FilePicker, no .platform
+      // In the newest file_picker version, this returns a List<PlatformFile>?
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
       );
 
-      // ✅ NEW API: result is a List<PlatformFile> directly, or null
+      // ✅ Check if result is not null and the list is not empty
       if (result.isNotEmpty) {
         setState(() {
-          _selectedFile = result.first;
+          _selectedFile = result.first; // Access the first file directly
           _analysisResult = null;
         });
       }
@@ -50,7 +51,6 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
       final apiClient = ref.read(apiClientProvider);
       final dio = await apiClient.dioWithToken;
 
-      // ✅ NEW API: Read bytes using the readAsBytes() method
       final fileBytes = await _selectedFile!.readAsBytes();
 
       final multipartFile = MultipartFile.fromBytes(
@@ -164,6 +164,7 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
 
             const SizedBox(height: 30),
 
+            // Analysis Result Area
             if (_analysisResult != null)
               Expanded(
                 child: SingleChildScrollView(
@@ -186,6 +187,32 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
                               child: Text('• ${f['parameter']}: ${f['value']} (${f['status']})'),
                             )
                           ) ?? [const Text('No findings available')],
+                          
+                          // 🟠 NEW BUTTON: Get Medicines Based on Report
+                          const SizedBox(height: 20),
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => MedicineScreen(
+                                    condition: "Based on lab report: ${_analysisResult!['summary']}",
+                                    symptoms: "Results of uploaded medical report",
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.medication),
+                            label: const Text('Get Medicines Based on Report'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.orange,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(double.infinity, 50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),

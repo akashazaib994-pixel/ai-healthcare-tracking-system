@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'auth_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/custom_button.dart';
 import '../../shared/widgets/custom_text_field.dart';
 
@@ -37,10 +38,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
 
-    // Listen to success state to navigate to Dashboard
     ref.listen<AuthState>(authProvider, (previous, next) {
       if (next.isSuccess) {
-        context.go('/dashboard'); // Redirect to dashboard
+        context.go('/dashboard');
       }
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -51,70 +51,111 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.health_and_safety,
-                      size: 80, color: Color(0xFF00897B)),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Welcome Back',
-                    style:
-                        TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 40),
+                // Hero Image / Icon
+                Center(
+                  child: Icon(Icons.health_and_safety, size: 100, color: AppTheme.primaryColor),
+                ),
+                const SizedBox(height: 30),
+                
+                const Text(
+                  'Welcome Back!',
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                ),
+                const Text(
+                  'Sign in to continue your health journey',
+                  style: TextStyle(color: Colors.grey, fontSize: 16),
+                ),
+                const SizedBox(height: 40),
+                
+                CustomTextField(
+                  controller: _emailController,
+                  label: 'Email Address',
+                  icon: Icons.email_outlined,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (v) => v!.isEmpty ? 'Enter email' : null,
+                ),
+                const SizedBox(height: 16),
+                
+                CustomTextField(
+                  controller: _passwordController,
+                  label: 'Password',
+                  icon: Icons.lock_outline,
+                  isPassword: true,
+                  validator: (v) => v!.length < 8 ? 'Password too short' : null,
+                ),
+                
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () {},
+                    child: const Text('Forgot Password?', style: TextStyle(color: AppTheme.primaryColor)),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Sign in to your healthcare account',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 40),
-
-                  CustomTextField(
-                    controller: _emailController,
-                    label: 'Email',
-                    icon: Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (v) => v!.isEmpty ? 'Enter email' : null,
-                  ),
-                  const SizedBox(height: 16),
-
-                  CustomTextField(
-                    controller: _passwordController,
-                    label: 'Password',
-                    icon: Icons.lock_outline,
-                    isPassword: true,
-                    validator: (v) =>
-                        v!.length < 8 ? 'Password too short' : null,
-                  ),
-                  const SizedBox(height: 30),
-
-                  CustomButton(
-                    text: 'Login',
-                    isLoading: authState.isLoading,
-                    onPressed: _handleLogin,
-                  ),
-                  const SizedBox(height: 20),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text("Don't have an account? "),
-                      TextButton(
-                        onPressed: () => context.push('/register'),
-                        child: const Text('Register'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 20),
+                
+                CustomButton(
+                  text: 'Sign In',
+                  isLoading: authState.isLoading,
+                  onPressed: _handleLogin,
+                ),
+                
+                const SizedBox(height: 30),
+                const Center(child: Text('Or continue with', style: TextStyle(color: Colors.grey))),
+                const SizedBox(height: 16),
+                
+                // Social Login Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _socialButton(Icons.g_mobiledata, 'Google'),
+                    const SizedBox(width: 16),
+                    _socialButton(Icons.apple, 'Apple'),
+                    const SizedBox(width: 16),
+                    _socialButton(Icons.phone, 'Phone'),
+                  ],
+                ),
+                
+                const SizedBox(height: 40),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text("Don't have an account? ", style: TextStyle(color: Colors.grey)),
+                    TextButton(
+                      onPressed: () => context.push('/register'),
+                      child: const Text('Create Account', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _socialButton(IconData icon, String label) {
+    return OutlinedButton(
+      onPressed: () {},
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        side: BorderSide(color: Colors.grey.shade300),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.black87),
+          const SizedBox(width: 8),
+          Text(label, style: const TextStyle(color: Colors.black87)),
+        ],
       ),
     );
   }
