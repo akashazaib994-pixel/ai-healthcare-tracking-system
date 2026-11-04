@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
-import 'features/dashboard/main_navigation.dart'; // 👈 New Main Navigation
+import 'features/dashboard/main_navigation.dart'; 
 import 'features/symptoms/symptoms_screen.dart';
 import 'features/symptoms/voice_input_screen.dart';
 import 'features/reports/report_upload_screen.dart';
@@ -31,7 +31,7 @@ final _router = GoRouter(
     ),
     GoRoute(
       path: '/dashboard',
-      builder: (context, state) => const MainNavigation(), // 👈 Changed to MainNavigation
+      builder: (context, state) => const MainNavigation(), 
     ),
     GoRoute(
       path: '/symptoms',
@@ -56,7 +56,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'AI Healthcare',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.darkTheme, // 👈 Changed to darkTheme
       routerConfig: _router,
     );
   }

@@ -44,7 +44,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!), backgroundColor: Colors.red),
+          SnackBar(content: Text(next.error!), backgroundColor: AppTheme.signalRed),
         );
       }
     });
@@ -59,19 +59,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 40),
-                // Hero Image / Icon
                 Center(
-                  child: Icon(Icons.health_and_safety, size: 100, color: AppTheme.primaryColor),
+                  child: Icon(Icons.health_and_safety, size: 100, color: AppTheme.signalRed),
                 ),
                 const SizedBox(height: 30),
                 
                 const Text(
                   'Welcome Back!',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppTheme.moonlitSilver),
                 ),
                 const Text(
                   'Sign in to continue your health journey',
-                  style: TextStyle(color: Colors.grey, fontSize: 16),
+                  style: TextStyle(color: AppTheme.mutedSilver, fontSize: 16),
                 ),
                 const SizedBox(height: 40),
                 
@@ -96,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {},
-                    child: const Text('Forgot Password?', style: TextStyle(color: AppTheme.primaryColor)),
+                    child: const Text('Forgot Password?', style: TextStyle(color: AppTheme.signalRed)),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -108,10 +107,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 
                 const SizedBox(height: 30),
-                const Center(child: Text('Or continue with', style: TextStyle(color: Colors.grey))),
+                const Center(child: Text('Or continue with', style: TextStyle(color: AppTheme.mutedSilver))),
                 const SizedBox(height: 16),
                 
-                // Social Login Row
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -127,10 +125,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text("Don't have an account? ", style: TextStyle(color: Colors.grey)),
+                    const Text("Don't have an account? ", style: TextStyle(color: AppTheme.mutedSilver)),
                     TextButton(
                       onPressed: () => context.push('/register'),
-                      child: const Text('Create Account', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text('Create Account', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.signalRed)),
                     ),
                   ],
                 ),
@@ -144,17 +142,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _socialButton(IconData icon, String label) {
     return OutlinedButton(
-      onPressed: () {},
+      onPressed: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$label login will be available in the next update!'),
+            backgroundColor: AppTheme.darkGrey,
+          ),
+        );
+      },
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        side: BorderSide(color: Colors.grey.shade300),
+        side: const BorderSide(color: Colors.white24),
       ),
       child: Row(
         children: [
-          Icon(icon, color: Colors.black87),
+          Icon(icon, color: AppTheme.moonlitSilver),
           const SizedBox(width: 8),
-          Text(label, style: const TextStyle(color: Colors.black87)),
+          Text(label, style: const TextStyle(color: AppTheme.moonlitSilver)),
         ],
       ),
     );

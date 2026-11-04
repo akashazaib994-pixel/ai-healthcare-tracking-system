@@ -1,14 +1,15 @@
-// ignore_for_file: unused_import
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart'; // 👈 Added for context.push
 import 'package:record/record.dart';
 import 'package:dio/dio.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/custom_button.dart';
 import '../auth/auth_provider.dart';
+import 'medicine_screen.dart';
+import 'lab_test_screen.dart';
 
 class VoiceInputScreen extends ConsumerStatefulWidget {
   const VoiceInputScreen({super.key});
@@ -22,7 +23,6 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
   bool _isRecording = false;
   bool _isLoading = false;
   
-  // For Web, this will be a Blob URL. For Mobile, a file path.
   String? _audioPathOrUrl; 
   Map<String, dynamic>? _analysisResult;
 
@@ -38,7 +38,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.signalRed),
         );
       }
     }
@@ -46,9 +46,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
 
   Future<void> _stopRecording() async {
     try {
-      // In newer record versions, stop() returns a String? (path on mobile, blob URL on web)
       final path = await _audioRecorder.stop();
-      
       setState(() {
         _audioPathOrUrl = path;
         _isRecording = false;
@@ -57,7 +55,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
       setState(() => _isRecording = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.signalRed),
         );
       }
     }
@@ -66,9 +64,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
   Future<void> _analyzeAudio() async {
     if (_audioPathOrUrl == null) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     try {
       final apiClient = ref.read(apiClientProvider);
@@ -76,9 +72,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
 
       MultipartFile multipartFile;
 
-      // Handle Web vs Mobile
       if (_audioPathOrUrl!.startsWith('blob:')) {
-        // Web: Fetch the blob URL and convert to bytes
         final response = await Dio().get(
           _audioPathOrUrl!,
           options: Options(responseType: ResponseType.bytes),
@@ -88,7 +82,6 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
           filename: 'audio.webm',
         );
       } else {
-        // Mobile: Use the file path
         multipartFile = await MultipartFile.fromFile(
           _audioPathOrUrl!,
           filename: 'audio.m4a',
@@ -117,7 +110,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.response?.data?['detail'] ?? 'Analysis failed'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppTheme.signalRed,
           ),
         );
       }
@@ -125,7 +118,7 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Error: $e'), backgroundColor: AppTheme.signalRed),
         );
       }
     }
@@ -145,30 +138,35 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
         padding: const EdgeInsets.all(24.0),
         child: Column(
           children: [
-            const SizedBox(height: 40),
+            const SizedBox(height: 20),
             const Text(
               'Speak your symptoms',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.moonlitSilver),
             ),
             const SizedBox(height: 10),
             const Text(
               'Tap the microphone and describe how you feel.',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: AppTheme.mutedSilver),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 60),
+            const SizedBox(height: 40),
 
+            // Microphone Button
             GestureDetector(
               onTap: _isRecording ? _stopRecording : _startRecording,
               child: Container(
-                width: 120,
-                height: 120,
+                width: 100,
+                height: 100,
                 decoration: BoxDecoration(
-                  color: _isRecording ? Colors.red : AppTheme.primaryColor,
+                  color: _isRecording ? AppTheme.signalRed : AppTheme.darkGrey,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: _isRecording ? AppTheme.signalRed : AppTheme.moonlitSilver.withValues(alpha: 0.2), 
+                    width: 2
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: (_isRecording ? Colors.red : AppTheme.primaryColor).withOpacity(0.4),
+                      color: (_isRecording ? AppTheme.signalRed : AppTheme.signalRed).withValues(alpha: 0.3),
                       blurRadius: 20,
                       spreadRadius: 5,
                     )
@@ -176,8 +174,8 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
                 ),
                 child: Icon(
                   _isRecording ? Icons.stop : Icons.mic,
-                  size: 60,
-                  color: Colors.white,
+                  size: 50,
+                  color: _isRecording ? Colors.white : AppTheme.signalRed,
                 ),
               ),
             ),
@@ -188,11 +186,11 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: _isRecording ? Colors.red : Colors.grey,
+                color: _isRecording ? AppTheme.signalRed : AppTheme.mutedSilver,
               ),
             ),
 
-            const SizedBox(height: 40),
+            const SizedBox(height: 30),
 
             if (_audioPathOrUrl != null && !_isRecording)
               CustomButton(
@@ -203,27 +201,120 @@ class _VoiceInputScreenState extends ConsumerState<VoiceInputScreen> {
 
             const SizedBox(height: 30),
 
+            // The Diagnostic Workflow (Matches Chat UI)
             if (_analysisResult != null)
               Expanded(
                 child: SingleChildScrollView(
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Transcribed Text:', style: TextStyle(fontWeight: FontWeight.bold)),
-                          Text(_analysisResult!['transcription'] ?? ''),
-                          const Divider(),
-                          const Text('AI Analysis:', style: TextStyle(fontWeight: FontWeight.bold)),
-                          Text('Detected Department: ${_analysisResult!['analysis']['detected_department']}'),
-                          const SizedBox(height: 8),
-                          ...(_analysisResult!['analysis']['possible_conditions'] as List).map((c) => 
-                            Text('• ${c['name']} (${(c['confidence'] * 100).toStringAsFixed(0)}%)')
-                          ),
-                        ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppTheme.darkGrey,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.white10),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Transcribed Text:', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.moonlitSilver)),
+                            Text(_analysisResult!['transcription'] ?? '', style: const TextStyle(color: AppTheme.mutedSilver)),
+                            const Divider(color: Colors.white10, height: 20),
+                            const Text('AI Analysis:', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.moonlitSilver)),
+                            Text('Department: ${_analysisResult!['analysis']['detected_department']}', style: const TextStyle(color: AppTheme.mutedSilver)),
+                            const SizedBox(height: 8),
+                            ...(_analysisResult!['analysis']['possible_conditions'] as List).map((c) => 
+                              Text('• ${c['name']} (${(c['confidence'] * 100).toStringAsFixed(0)}%)', style: const TextStyle(color: AppTheme.signalRed))
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      
+                      const SizedBox(height: 20),
+                      
+                      // Next Step Buttons
+                      if (_analysisResult!['analysis']['severity_level'] == 'severe') ...[
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppTheme.signalRed.withValues(alpha: 0.1),
+                            border: Border.all(color: AppTheme.signalRed, width: 2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Column(
+                            children: [
+                              Icon(Icons.warning_amber_rounded, color: AppTheme.signalRed, size: 40),
+                              SizedBox(height: 8),
+                              Text(
+                                'URGENT: Go to the Hospital',
+                                style: TextStyle(color: AppTheme.signalRed, fontWeight: FontWeight.bold, fontSize: 18),
+                                textAlign: TextAlign.center,
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Your symptoms indicate a severe condition. Do NOT self-medicate. Please visit the nearest emergency room immediately.',
+                                style: TextStyle(color: AppTheme.moonlitSilver, fontSize: 13),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else ...[
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => LabTestScreen(
+                              condition: _analysisResult!['analysis']['possible_conditions'][0]['name'],
+                              symptoms: _analysisResult!['transcription'],
+                            )));
+                          },
+                          icon: const Icon(Icons.science, color: Colors.white, size: 20),
+                          label: const Text('View Recommended Lab Tests'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.signalRed,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(double.infinity, 48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => MedicineScreen(
+                              condition: _analysisResult!['analysis']['possible_conditions'][0]['name'],
+                              symptoms: _analysisResult!['transcription'],
+                            )));
+                          },
+                          icon: const Icon(Icons.medication, color: AppTheme.moonlitSilver, size: 20),
+                          label: const Text('Skip Test & Get Basic Medicines'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppTheme.moonlitSilver,
+                            side: const BorderSide(color: AppTheme.mutedSilver),
+                            minimumSize: const Size(double.infinity, 48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ],
+                      
+                      const SizedBox(height: 16),
+                      const Center(
+                        child: Text(
+                          "Already have the test results?",
+                          style: TextStyle(fontSize: 12, color: AppTheme.mutedSilver, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          context.push('/reports');
+                        },
+                        icon: const Icon(Icons.upload_file, size: 16),
+                        label: const Text('Upload Lab Report for Final Medicine'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.moonlitSilver,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

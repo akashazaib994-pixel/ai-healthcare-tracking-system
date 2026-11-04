@@ -136,8 +136,8 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
                 padding: const EdgeInsets.all(20),
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.05),
-                  border: Border.all(color: Colors.blue.withOpacity(0.5), style: BorderStyle.solid),
+                  color: Colors.blue.withValues(alpha: 0.05),
+                  border: Border.all(color: Colors.blue.withValues(alpha: 0.5), style: BorderStyle.solid),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(

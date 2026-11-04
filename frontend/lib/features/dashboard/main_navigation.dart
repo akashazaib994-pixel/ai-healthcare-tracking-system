@@ -15,7 +15,6 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    // Screens are built here to pass the tab-switching callback to the Dashboard
     final List<Widget> screens = [
       DashboardScreen(
         onTabChange: (index) {

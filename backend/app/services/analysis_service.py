@@ -96,21 +96,30 @@ Respond ONLY with valid JSON (no markdown):
     ) -> SymptomAnalysis:
         """
         Full symptom analysis flow:
-        1. Determine language (from request or user preference)
-        2. Detect department if AUTO
-        3. Get user context
-        4. Call AI for analysis
-        5. Save to database
-        6. Return the record
+        1. Check if it's a medical query (GUARDRAIL)
+        2. Determine language (from request or user preference)
+        3. Detect department if AUTO
+        4. Get user context
+        5. Call AI for analysis
+        6. Save to database
+        7. Return the record
         """
-        # 1. Language
+        
+        # 1. GUARDRAIL: Check if the query is medical
+        if not AIService.is_medical_query(request.symptoms):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="I am a medical AI assistant. Please describe your physical symptoms (e.g., 'I have a headache and fever').",
+            )
+
+        # 2. Language
         language_code = (
             request.language.value
             if request.language
             else user.preferred_language.value
         )
 
-        # 2. Department
+        # 3. Department
         detected_dept, detection_confidence = AnalysisService._detect_department(
             symptoms=request.symptoms,
             requested_department=request.department,
@@ -118,10 +127,10 @@ Respond ONLY with valid JSON (no markdown):
             user=user,
         )
 
-        # 3. User context
+        # 4. User context
         context = AnalysisService._extract_user_context(user)
 
-        # 4. Call AI for main analysis
+        # 5. Call AI for main analysis
         logger.info(
             f"Running AI symptom analysis for user={user.id}, dept={detected_dept}, lang={language_code}"
         )
@@ -142,7 +151,7 @@ Respond ONLY with valid JSON (no markdown):
                 detail="AI service temporarily unavailable. Please try again.",
             )
 
-        # 5. Parse severity / urgency
+        # 6. Parse severity / urgency
         severity_str = ai_result.get("severity_level", "mild")
         urgency_str = ai_result.get("urgency", "routine")
 
@@ -156,7 +165,7 @@ Respond ONLY with valid JSON (no markdown):
         except ValueError:
             urgency_enum = Urgency.ROUTINE
 
-        # 6. Persist
+        # 7. Persist
         analysis = SymptomAnalysis(
             user_id=user.id,
             symptoms_text=request.symptoms,
@@ -190,10 +199,6 @@ Respond ONLY with valid JSON (no markdown):
     ) -> tuple[int, list[SymptomAnalysis]]:
         """
         List all analyses for a user, newest first.
-
-        Optional filters:
-        - department: "general_medicine" or "cardiology"
-        - severity: "mild", "moderate", or "severe"
         """
         query = (
             db.query(SymptomAnalysis)
@@ -248,7 +253,6 @@ Respond ONLY with valid JSON (no markdown):
         analysis = AnalysisService.get_analysis(db, user, analysis_id)
         db.delete(analysis)
         db.commit()
-
 
     @staticmethod
     def get_user_statistics(db: Session, user: User) -> dict:

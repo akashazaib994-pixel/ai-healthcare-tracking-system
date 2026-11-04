@@ -1,4 +1,3 @@
-
 """
 AI service - handles communication with Google Gemini.
 
@@ -89,6 +88,41 @@ class AIService:
             ),
         )
         return response.text
+
+    # ========================================================
+    # 🛡️ GUARDRAIL: Is it a medical query?
+    # ========================================================
+
+    @staticmethod
+    def is_medical_query(text: str) -> bool:
+        """
+        Checks if the user input is related to health/medical symptoms.
+        Returns True if medical, False if it's a greeting or off-topic.
+        """
+        client = AIService._get_client()
+        
+        prompt = f"""You are a strict medical triage AI. 
+Analyze the user's input and determine if it contains any health-related symptoms, diseases, or medical questions.
+
+USER INPUT: "{text}"
+
+Rules:
+1. If the input is a greeting (e.g., "hello", "how are you"), random text, or off-topic (e.g., math, history), reply with ONLY the word: NO
+2. If the input describes physical or mental symptoms (e.g., "I have a headache", "my chest hurts"), reply with ONLY the word: YES
+
+Reply ONLY with YES or NO. No other text."""
+
+        try:
+            response = client.models.generate_content(
+                model=settings.GEMINI_MODEL,
+                contents=prompt,
+            )
+            answer = response.text.strip().upper()
+            return "YES" in answer
+        except Exception as e:
+            logger.error(f"Guardrail check failed: {e}")
+            # If the AI fails, assume it's medical to be safe
+            return True
 
     # ========================================================
     # Symptom Analysis
