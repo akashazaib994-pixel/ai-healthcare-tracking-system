@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class DashboardScreen extends ConsumerWidget {
-  const DashboardScreen({super.key});
+  final Function(int)? onTabChange;
+
+  const DashboardScreen({super.key, this.onTabChange});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,7 +49,7 @@ class DashboardScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF60A5FA)], // Blue Gradient
+                    colors: [Color(0xFF2563EB), Color(0xFF60A5FA)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -94,14 +96,13 @@ class DashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 30),
 
-              // 3. Quick Actions Grid (Small Boxes)
+              // 3. Quick Actions Grid
               const Text(
                 'Quick Actions',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               
-              // Grid of 4 items
               Row(
                 children: [
                   Expanded(child: _buildSquareCard(context, 'Upload\nReport', Icons.upload_file, Colors.blue, () => context.push('/reports'))),
@@ -112,9 +113,12 @@ class DashboardScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _buildSquareCard(context, 'Lab\nTests', Icons.science, Colors.orangeAccent, () => context.push('/symptoms'))), // Directs to chat for context
+                  // Replaced Lab Tests with AI Chat
+                  Expanded(child: _buildSquareCard(context, 'AI\nChat', Icons.chat_bubble_outline, Colors.blueAccent, () => context.push('/symptoms'))),
                   const SizedBox(width: 12),
-                  Expanded(child: _buildSquareCard(context, 'My\nProfile', Icons.person, Colors.teal, () => context.push('/dashboard'))), // Should be handled by bottom nav
+                  Expanded(child: _buildSquareCard(context, 'My\nProfile', Icons.person, Colors.teal, () {
+                    if (onTabChange != null) onTabChange!(2); 
+                  })),
                 ],
               ),
             ],
@@ -124,7 +128,6 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  // Helper widget for small, square cards
   Widget _buildSquareCard(BuildContext context, String title, IconData icon, Color color, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,

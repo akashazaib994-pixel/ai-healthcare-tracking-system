@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
 import '../auth/auth_provider.dart';
 import '../../core/theme/app_theme.dart';
 import 'medicine_screen.dart';
@@ -24,7 +25,7 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
     super.initState();
     _messages.add({
       'isUser': false,
-      'text': 'Hello! I am your AI Health Assistant. Please describe your symptoms in detail (e.g., "I have a headache and fever for 2 days").',
+      'text': 'Hello! I am your AI Health Assistant. Please describe your symptoms in detail.',
     });
   }
 
@@ -65,7 +66,7 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
       final conditions = result['possible_conditions'] as List;
       final severity = result['severity_level'].toString().toUpperCase();
       
-      // 1. Build the AI's chat response
+      // Build the Diagnostic Loop text
       String aiText = "Based on your symptoms, here is my analysis:\n\n";
       aiText += "Severity: $severity\n";
       aiText += "Possible Conditions:\n";
@@ -73,8 +74,9 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
         aiText += "• ${c['name']}\n";
       }
       
-      // 2. The AI explicitly asks for tests
-      aiText += "\n📋 To confirm this diagnosis, I highly recommend getting the following lab tests. You can also view preliminary medicine guidance.";
+      if (result['severity_level'] != 'severe') {
+        aiText += "\n📋 Step 1: I highly recommend getting these lab tests to confirm the diagnosis.";
+      }
 
       setState(() {
         _messages.add({
@@ -93,6 +95,32 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
       });
       _scrollToBottom();
     }
+  }
+
+  // Helper to color-code severity levels
+  List<TextSpan> _buildMessageSpans(String text, bool isUser) {
+    final List<TextSpan> spans = [];
+    if (isUser) return [TextSpan(text: text)];
+
+    final lines = text.split('\n');
+    for (var line in lines) {
+      if (line.contains('Severity: MILD')) {
+        spans.add(const TextSpan(text: 'Severity: '));
+        spans.add(const TextSpan(text: 'MILD', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)));
+        spans.add(const TextSpan(text: '\n'));
+      } else if (line.contains('Severity: MODERATE')) {
+        spans.add(const TextSpan(text: 'Severity: '));
+        spans.add(const TextSpan(text: 'MODERATE', style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)));
+        spans.add(const TextSpan(text: '\n'));
+      } else if (line.contains('Severity: SEVERE')) {
+        spans.add(const TextSpan(text: 'Severity: '));
+        spans.add(const TextSpan(text: 'SEVERE', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)));
+        spans.add(const TextSpan(text: '\n'));
+      } else {
+        spans.add(TextSpan(text: '$line\n'));
+      }
+    }
+    return spans;
   }
 
   @override
@@ -133,62 +161,107 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                           )
                         ],
                       ),
-                      child: Text(
-                        msg['text'],
-                        style: TextStyle(
-                          color: isUser ? Colors.white : Colors.black87,
-                          fontSize: 15,
+                      child: RichText(
+                        text: TextSpan(
+                          style: TextStyle(
+                            color: isUser ? Colors.white : Colors.black87,
+                            fontSize: 15,
+                            fontFamily: 'Poppins',
+                          ),
+                          children: _buildMessageSpans(msg['text'], isUser),
                         ),
                       ),
                     ),
                     
-                    // Action Buttons (Big and Clear)
+                    // Action Buttons (with Emergency Logic)
                     if (!isUser && msg['rawData'] != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 20.0, top: 4.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Recommended Next Steps:',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey),
-                            ),
-                            const SizedBox(height: 8),
-                            // Lab Test Button
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_) => LabTestScreen(
-                                  condition: msg['rawData']['possible_conditions'][0]['name'],
-                                  symptoms: msg['rawData']['symptoms_text'],
-                                )));
-                              },
-                              icon: const Icon(Icons.science, color: Colors.white, size: 20),
-                              label: const Text('View Recommended Lab Tests'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.blueAccent,
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(double.infinity, 48),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            
+                            // 🚨 EMERGENCY CHECK 🚨
+                            if (msg['rawData']['severity_level'] == 'severe') ...[
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.red.shade50,
+                                  border: Border.all(color: Colors.red, width: 2),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Column(
+                                  children: [
+                                    Icon(Icons.warning_amber_rounded, color: Colors.red, size: 40),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'URGENT: Go to the Hospital',
+                                      style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 18),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'Your symptoms indicate a severe condition. Do NOT self-medicate. Please visit the nearest emergency room or call an ambulance immediately.',
+                                      style: TextStyle(color: Colors.red, fontSize: 13),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            // Medicine Button
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_) => MedicineScreen(
-                                  condition: msg['rawData']['possible_conditions'][0]['name'],
-                                  symptoms: msg['rawData']['symptoms_text'],
-                                )));
-                              },
-                              icon: const Icon(Icons.medication, color: Colors.white, size: 20),
-                              label: const Text('Get Preliminary Medicines'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.orange,
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(double.infinity, 48),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ] else ...[
+                              // Normal flow for mild/moderate
+                              ElevatedButton.icon(
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(builder: (_) => LabTestScreen(
+                                    condition: msg['rawData']['possible_conditions'][0]['name'],
+                                    symptoms: msg['rawData']['symptoms_text'],
+                                  )));
+                                },
+                                icon: const Icon(Icons.science, color: Colors.white, size: 20),
+                                label: const Text('View Recommended Lab Tests'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.blueAccent,
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size(double.infinity, 48),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 8),
+                              
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  Navigator.push(context, MaterialPageRoute(builder: (_) => MedicineScreen(
+                                    condition: msg['rawData']['possible_conditions'][0]['name'],
+                                    symptoms: msg['rawData']['symptoms_text'],
+                                  )));
+                                },
+                                icon: const Icon(Icons.medication, color: Colors.orange, size: 20),
+                                label: const Text('Skip Test & Get Basic Medicines'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.orange,
+                                  side: const BorderSide(color: Colors.orange),
+                                  minimumSize: const Size(double.infinity, 48),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                              
+                              const SizedBox(height: 12),
+                              const Text(
+                                "Already have the test results?",
+                                style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
+                                textAlign: TextAlign.center,
+                              ),
+                              TextButton.icon(
+                                onPressed: () {
+                                  context.push('/reports');
+                                },
+                                icon: const Icon(Icons.upload_file, size: 16),
+                                label: const Text('Upload Lab Report for Final Medicine'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppTheme.primaryColor,
+                                ),
+                              ),
+                            ]
                           ],
                         ),
                       ),
