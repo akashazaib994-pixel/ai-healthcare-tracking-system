@@ -112,11 +112,11 @@ Respond ONLY with valid JSON (no markdown):
                 detail="I am a medical AI assistant. Please describe your physical symptoms (e.g., 'I have a headache and fever').",
             )
 
-        # 2. Language
+          # 2. Language (will be auto-detected by AI if not provided)
         language_code = (
             request.language.value
             if request.language
-            else user.preferred_language.value
+            else "en" # Fallback, AI will override this
         )
 
         # 3. Department

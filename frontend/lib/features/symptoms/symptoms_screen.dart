@@ -57,10 +57,10 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
       final dio = await apiClient.dioWithToken;
 
       final response = await dio.post('/analysis/symptoms', data: {
-        'symptoms': text,
-        'department': 'auto',
-        'language': 'en',
-      });
+     'symptoms': text,
+     'department': 'auto',
+     'language': null, // Auto-detect
+       });
 
       final result = response.data;
       final conditions = result['possible_conditions'] as List;

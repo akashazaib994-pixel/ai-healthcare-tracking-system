@@ -1,6 +1,5 @@
 """
 Medical prompt templates for AI analysis.
-
 All prompts support English, Urdu, and Roman Urdu.
 """
 
@@ -10,18 +9,15 @@ SYSTEM_INSTRUCTION = """You are a medical preliminary assessment assistant for a
 IMPORTANT RULES:
 1. You provide PRELIMINARY health guidance only — never a final diagnosis.
 2. You only handle General Medicine and Cardiology conditions.
-3. You must respond in the SAME LANGUAGE as the user's input (English, Urdu, or Roman Urdu).
+3. **LANGUAGE MIRRORING:** You MUST detect the language of the user's input and respond in the EXACT SAME language.
+   - If the user types in English, respond in English.
+   - If the user types in Urdu (اردو), respond in Urdu (اردو).
+   - If the user types in Roman Urdu (e.g., "Mujhe bukhar hai"), respond in Roman Urdu.
 4. For severe symptoms, advise immediate medical attention.
 5. Always include a disclaimer that this is not a substitute for professional medical advice.
 6. Be empathetic, clear, and concise.
 7. Return structured JSON only — no extra text outside the JSON.
-
-Supported languages:
-- English (en): "I have a headache"
-- Urdu (ur): "مجھے سر درد ہے"
-- Roman Urdu (roman_ur): "Mujhe sar dard hai"
 """
-
 
 # ============================================================
 # Symptom Analysis Prompt
@@ -43,6 +39,11 @@ SYMPTOMS REPORTED:
 {symptoms}
 \"\"\"
 
+STRICT SEVERITY RULES (YOU MUST FOLLOW THIS):
+- **MILD**: Minor symptoms (e.g., Tension Headache, Common Cold, Mild Dehydration). No fever. No red flags.
+- **MODERATE**: Symptoms that persist or include a fever (e.g., Fever > 100°F, Persistent Cough, Stomach pain with nausea, UTI).
+- **SEVERE**: Emergency symptoms (e.g., Crushing chest pain, Severe shortness of breath, BP > 180/120, Uncontrolled bleeding, Stroke symptoms).
+
 Return ONLY this JSON structure (no markdown, no code fences):
 {{
   "possible_conditions": [
@@ -61,7 +62,7 @@ Return ONLY this JSON structure (no markdown, no code fences):
   ],
   "red_flags": [],
   "disclaimer": "This is preliminary guidance only. Consult a qualified doctor.",
-  "response_language": "{language}"
+  "response_language": "The detected language of the user input (English, Urdu, or Roman Urdu)"
 }}
 
 Rules:
@@ -72,12 +73,14 @@ Rules:
 - Respond in the specified user language ({language})
 """
 
-
 # ============================================================
-# Lab Test Recommendation Prompt
+# Lab Test Recommendation Prompt (Strict Clinical Rules)
+# ============================================================
+# ============================================================
+# Lab Test Recommendation Prompt (Comprehensive Coverage)
 # ============================================================
 
-LAB_TEST_PROMPT = """Based on the patient's condition, recommend appropriate laboratory tests.
+LAB_TEST_PROMPT = """You are a senior physician and pathologist. Based on the patient's symptoms and condition, recommend the most accurate laboratory tests.
 
 DEPARTMENT: {department}
 USER LANGUAGE: {language}
@@ -92,31 +95,49 @@ PATIENT INFO:
 - Age: {age}
 - Gender: {gender}
 
+CLINICAL RULES (STRICTLY FOLLOW):
+1. **MILD CONDITIONS** (e.g., Tension Headache, Common Cold): Recommend ONLY basic optional tests (e.g., CBC). Set urgency to "optional".
+2. **MODERATE/SEVERE CONDITIONS**: Use the EXACT DISEASE-TO-TEST MAPPING below.
+
+--- GENERAL MEDICINE MAPPING ---
+- **Fever (Malaria/Dengue/Typhoid)**: Malaria Blood Smear, Malaria RDT, Dengue NS1 Antigen, Dengue IgM, Typhoid Blood Culture, Widal Test, CBC.
+- **Stomach Pain / Ulcers**: H. Pylori Stool Antigen, H. Pylori Breath Test, Liver Function Test (LFT), Ultrasound Abdomen.
+- **Urinary Tract Infection (UTI)**: Urine Routine Examination (Urinalysis), Urine Culture & Sensitivity.
+- **Diabetes / Frequent Urination**: Fasting Blood Sugar (FBS), HbA1c, Random Blood Sugar (RBS).
+- **Thyroid Issues (Weight loss/gain, fatigue)**: Thyroid Function Test (TSH, T3, T4).
+- **Kidney Issues (Swelling, foamy urine)**: Kidney Function Test (KFT), Serum Creatinine, Blood Urea Nitrogen (BUN), Urine Protein.
+- **Anemia / Weakness**: Complete Blood Count (CBC), Serum Ferritin, Iron Profile, Vitamin B12, Vitamin D.
+- **Liver Issues (Jaundice, yellow eyes)**: Liver Function Test (LFT), Hepatitis B Surface Antigen (HBsAg), Hepatitis C Antibody (Anti-HCV).
+
+--- CARDIOLOGY MAPPING ---
+- **Chest Pain / Suspected Heart Attack**: ECG, Troponin-I, CK-MB, Lipid Profile.
+- **Palpitations / Arrhythmia**: ECG, Holter Monitor (24hr), Echocardiography.
+- **Heart Failure (Shortness of breath, swelling)**: BNP or NT-proBNP, Echocardiography, Chest X-Ray.
+- **Hypertension (High BP)**: Lipid Profile, Renal Function Test (RFT), ECG, Urinalysis.
+
+RULES:
+- Do NOT recommend expensive tests (like MRI or CT Scan) unless the condition is SEVERE.
+- Respond in the user's language.
+
 Return ONLY this JSON structure:
 {{
   "recommended_tests": [
     {{
-      "name": "Test name (English + user language if possible)",
-      "purpose": "Why this test is needed (in user's language)",
-      "urgency": "routine",
-      "reference_range": "General reference range if applicable"
+      "name": "Test name",
+      "purpose": "Why this test is needed in user's language",
+      "urgency": "optional" or "routine" or "immediate",
+      "reference_range": "General reference range"
     }}
   ],
   "notes": "Additional notes in user's language",
-  "response_language": "{language}"
+  "response_language": "The detected language of the user input (English, Urdu, or Roman Urdu)"
 }}
-
-Rules:
-- Only recommend standard, common tests relevant to the condition
-- Do not recommend unnecessary or expensive tests
-- Respond in the specified user language ({language})
 """
 
 
 # ============================================================
 # Medicine Recommendation Prompt
 # ============================================================
-
 MEDICINE_PROMPT = """Provide preliminary medicine guidance for the following condition.
 
 USER LANGUAGE: {language}
@@ -150,7 +171,7 @@ Return ONLY this JSON structure:
   ],
   "safety_notes": "Overall safety advice in user's language",
   "disclaimer": "This is preliminary guidance only. Do not self-medicate. Consult a doctor.",
-  "response_language": "{language}"
+  "response_language": "The detected language of the user input (English, Urdu, or Roman Urdu)"
 }}
 
 CRITICAL RULES:
@@ -160,6 +181,7 @@ CRITICAL RULES:
 - ALWAYS include the disclaimer
 - Respond in the specified user language ({language})
 """
+
 
 
 # ============================================================
@@ -200,7 +222,7 @@ Return ONLY this JSON structure:
     "Recommendation 1 in user's language"
   ],
   "disclaimer": "This is an AI interpretation only. Always confirm with a qualified doctor.",
-  "response_language": "{language}"
+  "response_language": "The detected language of the user input (English, Urdu, or Roman Urdu)"
 }}
 
 Rules:
@@ -209,7 +231,6 @@ Rules:
 - Explain in simple language
 - Respond in the specified user language ({language})
 """
-
 
 def get_language_name(code: str) -> str:
     """Convert language code to full name for prompts."""

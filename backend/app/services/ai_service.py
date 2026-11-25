@@ -1,10 +1,10 @@
 """
 AI service - handles communication with Google Gemini.
-
 Uses a pluggable architecture so you can swap providers later.
 """
 import json
 import logging
+import time
 from typing import Any, Optional
 
 from google import genai
@@ -22,7 +22,6 @@ from app.services.prompts import (
 
 logger = logging.getLogger(__name__)
 
-
 # ============================================================
 # Initialize Gemini Client
 # ============================================================
@@ -34,7 +33,6 @@ if settings.GEMINI_API_KEY:
     logger.info("Gemini client configured")
 else:
     logger.warning("GEMINI_API_KEY not set — AI features will fail")
-
 
 # ============================================================
 # AI Service
@@ -78,16 +76,30 @@ class AIService:
 
     @staticmethod
     def _call_gemini(prompt: str) -> str:
-        """Call Gemini with a prompt and return the text response."""
+        """Call Gemini with a prompt and retry if the server is busy."""
         client = AIService._get_client()
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_INSTRUCTION,
-            ),
-        )
-        return response.text
+        
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                response = client.models.generate_content(
+                    model=settings.GEMINI_MODEL,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=SYSTEM_INSTRUCTION,
+                    ),
+                )
+                return response.text
+            except Exception as e:
+                # If Google's server is busy (503), wait 2 seconds and retry
+                if ("503" in str(e) or "UNAVAILABLE" in str(e)) and attempt < max_retries - 1:
+                    logger.warning(
+                        f"Gemini busy. Retrying in 2 seconds... "
+                        f"(Attempt {attempt + 1}/{max_retries})"
+                    )
+                    time.sleep(2)
+                else:
+                    raise e
 
     # ========================================================
     # 🛡️ GUARDRAIL: Is it a medical query?

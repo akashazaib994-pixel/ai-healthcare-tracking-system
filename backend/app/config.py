@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     # Google Gemini (free tier - primary)
      # Google Gemini (free tier - primary)
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_MODEL: str = "gemini-flash-latest"
 
     # OpenAI (optional - future)
     OPENAI_API_KEY: str = ""
