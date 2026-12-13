@@ -48,10 +48,11 @@ class MedicineService:
         """
         Full flow:
         1. Determine language
-        2. Determine department (from linked analysis or request)
-        3. Extract patient context (allergies, age, weight)
-        4. Call AI
-        5. Save and return
+        2. Validate linked analysis (SECURITY)
+        3. Determine department
+        4. Extract patient context
+        5. Call AI
+        6. Save and return
         """
         # 1. Language
         language_code = (
@@ -59,6 +60,22 @@ class MedicineService:
             if request.language
             else user.preferred_language.value
         )
+
+        # 🛡️ SECURITY FIX: Validate that the symptom_analysis_id belongs to this user
+        if request.symptom_analysis_id:
+            linked = (
+                db.query(SymptomAnalysis)
+                .filter(
+                    SymptomAnalysis.id == request.symptom_analysis_id,
+                    SymptomAnalysis.user_id == user.id,
+                )
+                .first()
+            )
+            if not linked:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="The linked symptom analysis was not found or does not belong to you.",
+                )
 
         # 2. Department
         department_code = request.department.value

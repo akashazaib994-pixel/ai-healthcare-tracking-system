@@ -39,10 +39,11 @@ class LabTestService:
         """
         Full flow:
         1. Determine language
-        2. Detect department (from linked analysis or request)
-        3. Extract user context
-        4. Call AI
-        5. Save and return
+        2. Validate the linked analysis belongs to the user (SECURITY)
+        3. Detect department (from linked analysis or request)
+        4. Extract user context
+        5. Call AI
+        6. Save and return
         """
         # 1. Language
         language_code = (
@@ -50,6 +51,22 @@ class LabTestService:
             if request.language
             else user.preferred_language.value
         )
+
+        # 🛡️ SECURITY FIX: Validate that the symptom_analysis_id belongs to this user
+        if request.symptom_analysis_id:
+            linked = (
+                db.query(SymptomAnalysis)
+                .filter(
+                    SymptomAnalysis.id == request.symptom_analysis_id,
+                    SymptomAnalysis.user_id == user.id,
+                )
+                .first()
+            )
+            if not linked:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="The linked symptom analysis was not found or does not belong to you.",
+                )
 
         # 2. Department — if request is AUTO but has linked analysis, use its detected dept
         department_code = request.department.value
@@ -64,6 +81,11 @@ class LabTestService:
             )
             if linked and linked.detected_department:
                 department_code = linked.detected_department
+
+        # Ensure department is valid
+        valid_depts = [d.value for d in Department]
+        if department_code not in valid_depts or department_code == "auto":
+            department_code = "general_medicine"
 
         # 3. User context
         context = LabTestService._extract_user_context(user)

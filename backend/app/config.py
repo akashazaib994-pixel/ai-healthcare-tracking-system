@@ -5,7 +5,7 @@ Loads environment variables from .env file.
 from functools import lru_cache
 from typing import List
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -42,6 +42,20 @@ class Settings(BaseSettings):
     # Security
     # ============================================================
     SECRET_KEY: str = Field(..., min_length=32)
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def validate_secret_key(cls, v: str) -> str:
+        weak_keys = [
+            "change-me", "secret", "your-secret-key",
+            "dev-secret-key", "default", "your-secret-here"
+        ]
+        if v.lower() in weak_keys:
+            raise ValueError(
+                "SECRET_KEY is too weak. Generate a strong one with: "
+                "python -c 'import secrets; print(secrets.token_urlsafe(32))'"
+            )
+        return v
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7

@@ -151,19 +151,31 @@ Respond ONLY with valid JSON (no markdown):
                 detail="AI service temporarily unavailable. Please try again.",
             )
 
-        # 6. Parse severity / urgency
-        severity_str = ai_result.get("severity_level", "mild")
-        urgency_str = ai_result.get("urgency", "routine")
+        # 6. STRICT VALIDATION: Reject malformed AI output
+        # If the AI returned an error dict, refuse to save it.
+        if "error" in ai_result or not ai_result.get("severity_level"):
+            logger.error(f"Invalid AI triage output: {ai_result}")
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="The AI returned an invalid medical assessment. Please try again.",
+            )
 
-        try:
-            severity_enum = Severity(severity_str) if severity_str else Severity.MILD
-        except ValueError:
-            severity_enum = Severity.MILD
+        severity_str = ai_result.get("severity_level", "").lower()
+        urgency_str = ai_result.get("urgency", "").lower()
 
-        try:
-            urgency_enum = Urgency(urgency_str) if urgency_str else Urgency.ROUTINE
-        except ValueError:
-            urgency_enum = Urgency.ROUTINE
+        # Strict enum validation
+        if severity_str not in ["mild", "moderate", "severe"]:
+            logger.error(f"Invalid severity from AI: {severity_str}")
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="The AI returned an unrecognised severity level. Please try again.",
+            )
+
+        if urgency_str not in ["routine", "soon", "immediate"]:
+            urgency_str = "immediate"  # Default to URGENT if invalid
+
+        severity_enum = Severity(severity_str)
+        urgency_enum = Urgency(urgency_str)
 
         # 7. Persist
         analysis = SymptomAnalysis(
