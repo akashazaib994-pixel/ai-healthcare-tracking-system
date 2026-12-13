@@ -58,7 +58,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Text('Error: $_error', style: const TextStyle(color: Colors.red)))
+              ? Center(child: Text('Error: $_error', style: const TextStyle(color: AppTheme.danger)))
               : _history.isEmpty
                   ? const Center(child: Text('No past analyses found.'))
                   : ListView.builder(
@@ -71,7 +71,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
                         return Card(
                           margin: const EdgeInsets.only(bottom: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          color: AppTheme.card,
+                          elevation: 1.5,
+                          shadowColor: AppTheme.text.withValues(alpha: 0.07),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                           child: ListTile(
                             contentPadding: const EdgeInsets.all(16),
                             leading: CircleAvatar(
@@ -95,12 +98,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                             trailing: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: _getSeverityColor(severity),
+                                color: _getSeverityColor(severity).withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 severity.toUpperCase(),
-                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: _getSeverityColor(severity), fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),
@@ -112,10 +115,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   Color _getSeverityColor(String severity) {
     switch (severity) {
-      case 'mild': return Colors.green;
-      case 'moderate': return Colors.orange;
-      case 'severe': return Colors.red;
-      default: return Colors.grey;
+      case 'mild': return AppTheme.success;
+      case 'moderate': return AppTheme.warning;
+      case 'severe': return AppTheme.danger;
+      default: return AppTheme.mutedText;
     }
   }
 }

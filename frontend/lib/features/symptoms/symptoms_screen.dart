@@ -152,19 +152,19 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                       padding: const EdgeInsets.all(16),
                       constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.80),
                       decoration: BoxDecoration(
-                        color: isUser ? AppTheme.signalRed : AppTheme.darkGrey,
+                        color: isUser ? AppTheme.primary : const Color(0xFFEFF4F6),
                         borderRadius: BorderRadius.only(
                           topLeft: const Radius.circular(16),
                           topRight: const Radius.circular(16),
                           bottomLeft: isUser ? const Radius.circular(16) : Radius.zero,
                           bottomRight: isUser ? Radius.zero : const Radius.circular(16),
                         ),
-                        border: Border.all(color: isUser ? AppTheme.signalRed : Colors.white10),
+                        border: Border.all(color: isUser ? AppTheme.primary : const Color(0xFFE2E8F0)),
                       ),
                       child: RichText(
                         text: TextSpan(
                           style: TextStyle(
-                            color: isUser ? Colors.white : AppTheme.moonlitSilver,
+                            color: isUser ? Colors.white : AppTheme.text,
                             fontSize: 15,
                             fontFamily: 'Poppins',
                           ),
@@ -183,23 +183,23 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                               Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.signalRed.withValues(alpha: 0.1),
-                                  border: Border.all(color: AppTheme.signalRed, width: 2),
+                                  color: AppTheme.danger.withValues(alpha: 0.08),
+                                  border: Border.all(color: AppTheme.danger, width: 1.5),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Column(
                                   children: [
-                                    Icon(Icons.warning_amber_rounded, color: AppTheme.signalRed, size: 40),
+                                    Icon(Icons.warning_amber_rounded, color: AppTheme.danger, size: 40),
                                     SizedBox(height: 8),
                                     Text(
                                       'URGENT: Go to the Hospital',
-                                      style: TextStyle(color: AppTheme.signalRed, fontWeight: FontWeight.bold, fontSize: 18),
+                                      style: TextStyle(color: AppTheme.danger, fontWeight: FontWeight.bold, fontSize: 18),
                                       textAlign: TextAlign.center,
                                     ),
                                     SizedBox(height: 8),
                                     Text(
                                       'Your symptoms indicate a severe condition. Do NOT self-medicate. Please visit the nearest emergency room or call an ambulance immediately.',
-                                      style: TextStyle(color: AppTheme.moonlitSilver, fontSize: 13),
+                                      style: TextStyle(color: AppTheme.text, fontSize: 13),
                                       textAlign: TextAlign.center,
                                     ),
                                   ],
@@ -216,7 +216,7 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                                 icon: const Icon(Icons.science, color: Colors.white, size: 20),
                                 label: const Text('View Recommended Lab Tests'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppTheme.signalRed,
+                                  backgroundColor: AppTheme.primary,
                                   foregroundColor: Colors.white,
                                   minimumSize: const Size(double.infinity, 48),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -231,11 +231,11 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                                     symptoms: msg['rawData']['symptoms_text'],
                                   )));
                                 },
-                                icon: const Icon(Icons.medication, color: AppTheme.moonlitSilver, size: 20),
+                                icon: const Icon(Icons.medication, color: AppTheme.primary, size: 20),
                                 label: const Text('Skip Test & Get Basic Medicines'),
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: AppTheme.moonlitSilver,
-                                  side: const BorderSide(color: AppTheme.mutedSilver),
+                                  foregroundColor: AppTheme.primary,
+                                  side: const BorderSide(color: AppTheme.primary),
                                   minimumSize: const Size(double.infinity, 48),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                 ),
@@ -254,7 +254,7 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                                 icon: const Icon(Icons.upload_file, size: 16),
                                 label: const Text('Upload Lab Report for Final Medicine'),
                                 style: TextButton.styleFrom(
-                                  foregroundColor: AppTheme.moonlitSilver,
+                                  foregroundColor: AppTheme.primary,
                                 ),
                               ),
                             ]
@@ -267,15 +267,19 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
             ),
           ),
           if (_isLoading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(8.0),
-              child: CircularProgressIndicator(color: AppTheme.signalRed),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primary)),
+                const SizedBox(width: 10),
+                Text('AI is typing…', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.mutedText)),
+              ]),
             ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: AppTheme.darkGrey,
-              border: const Border(top: BorderSide(color: Colors.white10)),
+              color: AppTheme.card,
+              border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
             ),
             child: Row(
               children: [
@@ -293,7 +297,7 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                   ),
                 ),
                 CircleAvatar(
-                  backgroundColor: AppTheme.signalRed,
+                  backgroundColor: AppTheme.primary,
                   child: IconButton(
                     icon: const Icon(Icons.send, color: Colors.white, size: 20),
                     onPressed: _sendMessage,

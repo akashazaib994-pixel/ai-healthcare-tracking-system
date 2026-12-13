@@ -52,85 +52,71 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 40),
-                Center(
-                  child: Icon(Icons.health_and_safety, size: 100, color: AppTheme.signalRed),
-                ),
-                const SizedBox(height: 30),
-                
-                const Text(
-                  'Welcome Back!',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppTheme.moonlitSilver),
-                ),
-                const Text(
-                  'Sign in to continue your health journey',
-                  style: TextStyle(color: AppTheme.mutedSilver, fontSize: 16),
-                ),
-                const SizedBox(height: 40),
-                
-                CustomTextField(
-                  controller: _emailController,
-                  label: 'Email Address',
-                  icon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (v) => v!.isEmpty ? 'Enter email' : null,
-                ),
-                const SizedBox(height: 16),
-                
-                CustomTextField(
-                  controller: _passwordController,
-                  label: 'Password',
-                  icon: Icons.lock_outline,
-                  isPassword: true,
-                  validator: (v) => v!.length < 8 ? 'Password too short' : null,
-                ),
-                
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {},
-                    child: const Text('Forgot Password?', style: TextStyle(color: AppTheme.signalRed)),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(28, 42, 28, 38),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF008080), Color(0xFF20A6A0)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(radius: 32, backgroundColor: Colors.white24,
+                        child: Icon(Icons.health_and_safety_outlined, color: Colors.white, size: 36)),
+                      SizedBox(height: 24),
+                      Text('Your health, in focus', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                      SizedBox(height: 4),
+                      Text('Welcome Back!', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+                      SizedBox(height: 6),
+                      Text('Sign in to continue your health journey', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 20),
-                
-                CustomButton(
-                  text: 'Sign In',
-                  isLoading: authState.isLoading,
-                  onPressed: _handleLogin,
-                ),
-                
-                const SizedBox(height: 30),
-                const Center(child: Text('Or continue with', style: TextStyle(color: AppTheme.mutedSilver))),
-                const SizedBox(height: 16),
-                
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _socialButton(Icons.g_mobiledata, 'Google'),
-                    const SizedBox(width: 16),
-                    _socialButton(Icons.apple, 'Apple'),
-                    const SizedBox(width: 16),
-                    _socialButton(Icons.phone, 'Phone'),
-                  ],
-                ),
-                
-                const SizedBox(height: 40),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text("Don't have an account? ", style: TextStyle(color: AppTheme.mutedSilver)),
-                    TextButton(
-                      onPressed: () => context.push('/register'),
-                      child: const Text('Create Account', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.signalRed)),
-                    ),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CustomTextField(controller: _emailController, label: 'Email Address', icon: Icons.email_outlined,
+                        keyboardType: TextInputType.emailAddress, validator: (v) => v!.isEmpty ? 'Enter email' : null),
+                      const SizedBox(height: 16),
+                      CustomTextField(controller: _passwordController, label: 'Password', icon: Icons.lock_outline,
+                        isPassword: true, validator: (v) => v!.length < 8 ? 'Password too short' : null),
+                      Align(alignment: Alignment.centerRight, child: TextButton(
+                        onPressed: () {}, child: const Text('Forgot Password?', style: TextStyle(color: AppTheme.primary)))),
+                      const SizedBox(height: 8),
+                      SizedBox(height: 54, child: ElevatedButton(
+                        onPressed: authState.isLoading ? null : _handleLogin,
+                        child: authState.isLoading
+                            ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Text('Sign In'),
+                      )),
+                      const SizedBox(height: 26),
+                      const Center(child: Text('Or continue with', style: TextStyle(color: AppTheme.mutedText))),
+                      const SizedBox(height: 14),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        _socialButton(Icons.g_mobiledata, 'Google'), const SizedBox(width: 12),
+                        _socialButton(Icons.apple, 'Apple'), const SizedBox(width: 12),
+                        _socialButton(Icons.phone, 'Phone'),
+                      ]),
+                      const SizedBox(height: 22),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        const Text("Don't have an account? ", style: TextStyle(color: AppTheme.mutedText)),
+                        TextButton(onPressed: () => context.push('/register'),
+                          child: const Text('Create Account', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primary))),
+                      ]),
+                    ],
+                  ),
                 ),
               ],
             ),

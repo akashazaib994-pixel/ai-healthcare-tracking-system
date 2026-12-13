@@ -25,19 +25,19 @@ class DashboardScreen extends ConsumerWidget {
                     children: const [
                       Text(
                         'Hello,',
-                        style: TextStyle(fontSize: 16, color: AppTheme.mutedSilver),
+                        style: TextStyle(fontSize: 16, color: AppTheme.mutedText),
                       ),
                       Text(
                         'User Name',
                         style: TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.moonlitSilver),
+                            fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.text),
                       ),
                     ],
                   ),
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: AppTheme.signalRed.withValues(alpha: 0.15),
-                    child: const Icon(Icons.person, color: AppTheme.signalRed),
+                    backgroundColor: AppTheme.primary.withValues(alpha: 0.12),
+                    child: const Icon(Icons.person, color: AppTheme.primary),
                   ),
                 ],
               ),
@@ -48,15 +48,15 @@ class DashboardScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF2A2A2A), Color(0xFF1F1F1F)], 
+                    colors: [Color(0xFF008080), Color(0xFF20A6A0)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: Colors.white24),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.5),
+                      color: AppTheme.primary.withValues(alpha: 0.2),
                       blurRadius: 15,
                       offset: const Offset(0, 8),
                     ),
@@ -65,19 +65,19 @@ class DashboardScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.health_and_safety, color: AppTheme.signalRed, size: 40),
+                    const Icon(Icons.health_and_safety, color: Colors.white, size: 40),
                     const SizedBox(height: 16),
                     const Text(
                       'How are you feeling today?',
                       style: TextStyle(
-                          color: AppTheme.moonlitSilver,
+                          color: Colors.white,
                           fontSize: 20,
                           fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     const Text(
                       'Describe your symptoms and get an instant AI health analysis.',
-                      style: TextStyle(color: AppTheme.mutedSilver, fontSize: 14),
+                      style: TextStyle(color: Colors.white70, fontSize: 14),
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton(
@@ -91,7 +91,7 @@ class DashboardScreen extends ConsumerWidget {
 
               const Text(
                 'Quick Actions',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.moonlitSilver),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.text),
               ),
               const SizedBox(height: 16),
               
@@ -126,12 +126,12 @@ class DashboardScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
         decoration: BoxDecoration(
-          color: AppTheme.darkGrey,
+          color: AppTheme.card,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white10),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
+              color: AppTheme.text.withValues(alpha: 0.07),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -143,16 +143,16 @@ class DashboardScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.signalRed.withValues(alpha: 0.1),
+                color: AppTheme.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppTheme.signalRed, size: 28),
+              child: Icon(icon, color: AppTheme.primary, size: 28),
             ),
             const SizedBox(height: 12),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppTheme.moonlitSilver),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppTheme.text),
             ),
           ],
         ),
