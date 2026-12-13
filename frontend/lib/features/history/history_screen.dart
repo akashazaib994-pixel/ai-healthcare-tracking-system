@@ -1,0 +1,121 @@
+// ignore_for_file: unused_import
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
+import '../../features/auth/auth_provider.dart';
+import '../../core/theme/app_theme.dart';
+
+class HistoryScreen extends ConsumerStatefulWidget {
+  const HistoryScreen({super.key});
+
+  @override
+  ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+  bool _isLoading = true;
+  List<dynamic> _history = [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchHistory();
+  }
+
+  Future<void> _fetchHistory() async {
+    try {
+      final apiClient = ref.read(apiClientProvider);
+      final dio = await apiClient.dioWithToken;
+      
+      // Fetch symptom analysis history
+      final response = await dio.get('/analysis/symptoms');
+      setState(() {
+        _history = response.data['items'];
+        _isLoading = false;
+      });
+    } on DioException catch (e) {
+      setState(() {
+        _error = e.response?.data?['detail'] ?? 'Failed to load history';
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Medical History', style: TextStyle(fontWeight: FontWeight.bold)),
+        automaticallyImplyLeading: false, // No back button for bottom nav
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Text('Error: $_error', style: const TextStyle(color: Colors.red)))
+              : _history.isEmpty
+                  ? const Center(child: Text('No past analyses found.'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: _history.length,
+                      itemBuilder: (context, index) {
+                        final item = _history[index];
+                        final severity = item['severity_level'] ?? 'mild';
+                        final date = item['created_at'].toString().substring(0, 10);
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(16),
+                            leading: CircleAvatar(
+                              backgroundColor: _getSeverityColor(severity).withValues(alpha: 0.1),
+                              child: Icon(Icons.medical_information, color: _getSeverityColor(severity)),
+                            ),
+                            title: Text(
+                              item['symptoms_text'] ?? 'Unknown Symptoms',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 4),
+                                Text('Department: ${item['detected_department'] ?? 'N/A'}'),
+                                Text('Date: $date', style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                              ],
+                            ),
+                            trailing: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: _getSeverityColor(severity),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                severity.toUpperCase(),
+                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+    );
+  }
+
+  Color _getSeverityColor(String severity) {
+    switch (severity) {
+      case 'mild': return Colors.green;
+      case 'moderate': return Colors.orange;
+      case 'severe': return Colors.red;
+      default: return Colors.grey;
+    }
+  }
+}
