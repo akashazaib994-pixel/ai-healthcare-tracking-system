@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../auth/auth_provider.dart';
+import '../../core/theme/app_theme.dart';
 
 class LabTestScreen extends ConsumerStatefulWidget {
   final String condition;
@@ -83,7 +84,7 @@ class _LabTestScreenState extends ConsumerState<LabTestScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           child: ListTile(
                             leading: const CircleAvatar(
-                              backgroundColor: Colors.blueAccent,
+                              backgroundColor: AppTheme.primary,
                               child: Icon(Icons.science, color: Colors.white),
                             ),
                             title: Text(test['name'] ?? 'Unknown Test', style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -104,12 +105,12 @@ class _LabTestScreenState extends ConsumerState<LabTestScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.blue.shade50,
+                          color: AppTheme.panel,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           _result!['notes'] ?? 'Please consult your doctor for a physical prescription.',
-                          style: TextStyle(color: Colors.blue.shade900, fontSize: 13),
+                          style: const TextStyle(color: AppTheme.text, fontSize: 13),
                         ),
                       ),
                     ],

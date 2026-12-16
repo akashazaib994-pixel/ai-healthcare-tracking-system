@@ -112,11 +112,11 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
     for (var line in lines) {
       if (line.contains('Severity: MILD')) {
         spans.add(const TextSpan(text: 'Severity: '));
-        spans.add(const TextSpan(text: 'MILD', style: TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold)));
+        spans.add(const TextSpan(text: 'MILD', style: TextStyle(color: AppTheme.success, fontWeight: FontWeight.bold)));
         spans.add(const TextSpan(text: '\n'));
       } else if (line.contains('Severity: MODERATE')) {
         spans.add(const TextSpan(text: 'Severity: '));
-        spans.add(const TextSpan(text: 'MODERATE', style: TextStyle(color: Colors.orangeAccent, fontWeight: FontWeight.bold)));
+        spans.add(const TextSpan(text: 'MODERATE', style: TextStyle(color: AppTheme.warning, fontWeight: FontWeight.bold)));
         spans.add(const TextSpan(text: '\n'));
       } else if (line.contains('Severity: SEVERE')) {
         spans.add(const TextSpan(text: 'Severity: '));
@@ -132,7 +132,10 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('AI Health Chat')),
+      backgroundColor: AppTheme.background,
+      appBar: AppBar(
+        title: Container(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10), decoration: BoxDecoration(color: AppTheme.card, borderRadius: BorderRadius.circular(28)), child: const Text('Clinical Answer', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
+      ),
       body: Column(
         children: [
           Expanded(
@@ -152,14 +155,15 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                       padding: const EdgeInsets.all(16),
                       constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.80),
                       decoration: BoxDecoration(
-                        color: isUser ? AppTheme.primary : const Color(0xFFEFF4F6),
+                        color: isUser ? null : AppTheme.panel,
+                        gradient: isUser ? const LinearGradient(colors: [AppTheme.primaryDark, AppTheme.primary]) : null,
                         borderRadius: BorderRadius.only(
-                          topLeft: const Radius.circular(16),
-                          topRight: const Radius.circular(16),
-                          bottomLeft: isUser ? const Radius.circular(16) : Radius.zero,
-                          bottomRight: isUser ? Radius.zero : const Radius.circular(16),
+                          topLeft: const Radius.circular(22),
+                          topRight: const Radius.circular(22),
+                          bottomLeft: isUser ? const Radius.circular(22) : const Radius.circular(6),
+                          bottomRight: isUser ? const Radius.circular(6) : const Radius.circular(22),
                         ),
-                        border: Border.all(color: isUser ? AppTheme.primary : const Color(0xFFE2E8F0)),
+                        boxShadow: isUser ? [BoxShadow(color: AppTheme.primary.withValues(alpha: .18), blurRadius: 12, offset: const Offset(0, 5))] : null,
                       ),
                       child: RichText(
                         text: TextSpan(
@@ -267,20 +271,15 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
             ),
           ),
           if (_isLoading)
-            Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primary)),
-                const SizedBox(width: 10),
-                Text('AI is typing…', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTheme.mutedText)),
-              ]),
-            ),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Text('Reviewing clinical evidence', style: TextStyle(color: AppTheme.mutedText, fontSize: 12)),
+              const SizedBox(width: 10),
+              for (final color in [AppTheme.primaryDark, AppTheme.primary, Color(0xFFC4A9FF)])
+                Padding(padding: const EdgeInsets.only(right: 4), child: Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle))),
+            ])),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppTheme.card,
-              border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
-            ),
+            decoration: BoxDecoration(color: AppTheme.card, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 14, offset: const Offset(0, -4))]),
             child: Row(
               children: [
                 Expanded(
@@ -297,7 +296,7 @@ class _SymptomsScreenState extends ConsumerState<SymptomsScreen> {
                   ),
                 ),
                 CircleAvatar(
-                  backgroundColor: AppTheme.primary,
+                  backgroundColor: AppTheme.primaryDark,
                   child: IconButton(
                     icon: const Icon(Icons.send, color: Colors.white, size: 20),
                     onPressed: _sendMessage,

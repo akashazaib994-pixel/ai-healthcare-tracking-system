@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import '../auth/auth_provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/custom_button.dart';
 import '../../shared/widgets/custom_text_field.dart';
 
@@ -60,13 +61,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile updated successfully!'), backgroundColor: Colors.green),
+          const SnackBar(content: Text('Profile updated successfully!'), backgroundColor: AppTheme.success),
         );
       }
     } on DioException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.response?.data?['detail'] ?? 'Update failed'), backgroundColor: Colors.red),
+          SnackBar(content: Text(e.response?.data?['detail'] ?? 'Update failed'), backgroundColor: AppTheme.danger),
         );
       }
     } finally {
@@ -92,12 +93,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             const CircleAvatar(
               radius: 50,
-              backgroundColor: Colors.teal,
-              child: Icon(Icons.person, size: 50, color: Colors.white),
+              backgroundColor: Color(0xFFEDE5FF),
+              child: Icon(Icons.person, size: 50, color: AppTheme.primaryDark),
             ),
             const SizedBox(height: 16),
             Text(_userName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            Text(_userEmail, style: const TextStyle(color: Colors.grey)),
+            Text(_userEmail, style: const TextStyle(color: AppTheme.mutedText)),
             
             const Divider(height: 40),
 
@@ -130,8 +131,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             
             TextButton.icon(
               onPressed: _logout,
-              icon: const Icon(Icons.logout, color: Colors.red),
-              label: const Text('Logout', style: TextStyle(color: Colors.red, fontSize: 16)),
+              icon: const Icon(Icons.logout, color: AppTheme.danger),
+              label: const Text('Logout', style: TextStyle(color: AppTheme.danger, fontSize: 16)),
             )
           ],
         ),

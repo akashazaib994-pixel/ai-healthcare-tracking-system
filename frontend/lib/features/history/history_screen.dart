@@ -56,7 +56,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         automaticallyImplyLeading: false, // No back button for bottom nav
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView.builder(
+              padding: const EdgeInsets.all(16), itemCount: 4,
+              itemBuilder: (context, index) => const _HistorySkeleton(),
+            )
           : _error != null
               ? Center(child: Text('Error: $_error', style: const TextStyle(color: AppTheme.danger)))
               : _history.isEmpty
@@ -66,7 +69,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       itemCount: _history.length,
                       itemBuilder: (context, index) {
                         final item = _history[index];
-                        final severity = item['severity_level'] ?? 'mild';
+                        final rawSeverity = item['severity_level'];
+                        final severity = rawSeverity?.toString().toLowerCase() ?? '';
+                        final severityLabel = severity.isEmpty ? 'Not specified' : severity.toUpperCase();
                         final date = item['created_at'].toString().substring(0, 10);
 
                         return Card(
@@ -102,7 +107,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                severity.toUpperCase(),
+                                severityLabel,
                                 style: TextStyle(color: _getSeverityColor(severity), fontSize: 10, fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -121,4 +126,19 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       default: return AppTheme.mutedText;
     }
   }
+}
+
+class _HistorySkeleton extends StatefulWidget {
+  const _HistorySkeleton();
+  @override State<_HistorySkeleton> createState() => _HistorySkeletonState();
+}
+class _HistorySkeletonState extends State<_HistorySkeleton> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  @override void dispose() { _controller.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) => AnimatedBuilder(animation: _controller, builder: (context, _) {
+    final color = Color.lerp(const Color(0xFFEAF1F5), const Color(0xFFF7FAFC), _controller.value)!;
+    return Card(color: Colors.white, child: Padding(padding: const EdgeInsets.all(18), child: Row(children: [
+      CircleAvatar(backgroundColor: color, radius: 23), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(height: 14, width: 160, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8))), const SizedBox(height: 10), Container(height: 11, width: 210, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8))), const SizedBox(height: 7), Container(height: 11, width: 90, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)))])),
+    ])));
+  });
 }

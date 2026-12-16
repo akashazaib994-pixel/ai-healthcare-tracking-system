@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:dio/dio.dart';
+import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/custom_button.dart';
 import '../auth/auth_provider.dart';
 import '../symptoms/medicine_screen.dart'; 
@@ -115,7 +116,7 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
         child: Column(
           children: [
             const SizedBox(height: 20),
-            const Icon(Icons.cloud_upload_outlined, size: 80, color: Colors.blue),
+            const Icon(Icons.cloud_upload_outlined, size: 80, color: AppTheme.primary),
             const SizedBox(height: 20),
             const Text(
               'Upload Medical Report',
@@ -124,7 +125,7 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
             const SizedBox(height: 10),
             const Text(
               'Select a PDF or Image (JPG, PNG) for AI analysis.',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: AppTheme.mutedText),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 30),
@@ -136,13 +137,13 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
                 padding: const EdgeInsets.all(20),
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.blue.withValues(alpha: 0.05),
-                  border: Border.all(color: Colors.blue.withValues(alpha: 0.5), style: BorderStyle.solid),
+                  color: AppTheme.primary.withValues(alpha: 0.05),
+                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5), style: BorderStyle.solid),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.insert_drive_file, size: 40, color: Colors.blue),
+                    const Icon(Icons.insert_drive_file, size: 40, color: AppTheme.primary),
                     const SizedBox(height: 10),
                     Text(
                       _selectedFile?.name ?? 'Tap to select file',
@@ -175,11 +176,11 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('AI Summary:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.teal)),
+                          const Text('AI Summary:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.primaryDark)),
                           const SizedBox(height: 8),
                           Text(_analysisResult!['summary'] ?? 'No summary available.'),
                           const Divider(height: 30),
-                          const Text('Key Findings:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.teal)),
+                          const Text('Key Findings:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.primaryDark)),
                           const SizedBox(height: 8),
                           ...(_analysisResult!['key_findings'] as List?)?.map((f) => 
                             Padding(
@@ -205,7 +206,7 @@ class _ReportUploadScreenState extends ConsumerState<ReportUploadScreen> {
                             icon: const Icon(Icons.medication),
                             label: const Text('Get Medicines Based on Report'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
+                              backgroundColor: AppTheme.primaryDark,
                               foregroundColor: Colors.white,
                               minimumSize: const Size(double.infinity, 50),
                               shape: RoundedRectangleBorder(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../auth/auth_provider.dart';
+import '../../core/theme/app_theme.dart';
 
 class MedicineScreen extends ConsumerStatefulWidget {
   final String condition;
@@ -104,7 +105,7 @@ class _MedicineScreenState extends ConsumerState<MedicineScreen> {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(Icons.medication, color: Colors.teal),
+                                    const Icon(Icons.medication, color: AppTheme.primary),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
@@ -119,7 +120,7 @@ class _MedicineScreenState extends ConsumerState<MedicineScreen> {
                                 Text('Duration: ${med['duration'] ?? 'N/A'}'),
                                 const SizedBox(height: 8),
                                 Text('Side Effects: ${(med['side_effects'] as List?)?.join(', ') ?? 'N/A'}', 
-                                  style: const TextStyle(color: Colors.orange, fontSize: 12)),
+                                  style: const TextStyle(color: AppTheme.warning, fontSize: 12)),
                                 const SizedBox(height: 4),
                                 Text('Warnings: ${med['warnings'] ?? 'N/A'}', 
                                   style: const TextStyle(color: Colors.red, fontSize: 12)),
